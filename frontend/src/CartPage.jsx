@@ -96,17 +96,29 @@ const CartPage = () => {
 
   // Razorpay integration for payment
   const handleCheckout = async () => {
-    try {
-      const requestBody = {
-        totalAmount: subtotal,
-        cartItems: cartItems.map((item) => ({
-          productId: item.product_id,
-          quantity: item.quantity,
-          price: item.price_per_unit,
-        })),
-        shippingAddress: "Bangalore", 
-        paymentMode: "RAZORPAY"// Hardcoded for simplicity
-      };
+  try {
+    // 🔹 ASK DELIVERY ADDRESS FIRST
+    const address = window.prompt(
+      "Enter Delivery Address",
+      "Bangalore"
+    );
+
+    if (!address || address.trim() === "") {
+      alert("Delivery address is required to proceed.");
+      return;
+    }
+
+    const requestBody = {
+      totalAmount: subtotal,
+      cartItems: cartItems.map((item) => ({
+        productId: item.product_id,
+        quantity: item.quantity,
+        price: item.price_per_unit,
+      })),
+      shippingAddress: address.trim(), // ✅ USER PROVIDED
+      paymentMode: "RAZORPAY",
+    };
+
 
       // Create Razorpay order via backend
       const response = await fetch("http://localhost:9090/api/payment/create", {

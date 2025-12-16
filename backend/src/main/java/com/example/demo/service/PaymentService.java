@@ -47,9 +47,7 @@ public class PaymentService {
                               String shippingAddress,
                               String paymentMode) throws RazorpayException {
         // Validate required values (defensive)
-        if (shippingAddress == null || shippingAddress.isBlank()) {
-            throw new IllegalArgumentException("shippingAddress is required");
-        }
+       
         if (paymentMode == null || paymentMode.isBlank()) {
             throw new IllegalArgumentException("paymentMode is required");
         }
@@ -66,19 +64,30 @@ public class PaymentService {
         // Create Razorpay order
         com.razorpay.Order razorpayOrder = razorpayClient.orders.create(orderRequest);
 
-        // Save order details in the database
+     // Save order details in the database
         Order order = new Order();
         order.setOrderId((String) razorpayOrder.get("id"));
         order.setUserId(userId);
         order.setTotalAmount(totalAmount);
         order.setStatus(OrderStatus.PENDING);
 
-        // set shipping address and payment mode (required by DB)
-        order.setShippingAddress(shippingAddress);
-        order.setPaymentMode(paymentMode);
+        // ✅ DEFAULT SHIPPING ADDRESS HANDLING
+        order.setShippingAddress(
+                (shippingAddress == null || shippingAddress.isBlank())
+                ? "Bangalore"
+                : shippingAddress
+        );
+
+        // payment mode (keep as-is or default)
+        order.setPaymentMode(
+                (paymentMode == null || paymentMode.isBlank())
+                ? "RAZORPAY"
+                : paymentMode
+        );
 
         order.setCreatedAt(LocalDateTime.now());
         orderRepository.save(order);
+
 
         return (String) razorpayOrder.get("id");
     }
